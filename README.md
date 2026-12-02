@@ -32,6 +32,8 @@ The template docs are built with [Starlight](https://starlight.astro.build). Eac
 
 Page titles are written for search, so `src/routeData.ts` turns "Work with the database" into "Work with the database | Clean Minimal API for .NET" in the browser tab, and leaves the heading alone. `src/data/structured-data.ts` adds the JSON-LD that tells search engines and LLMs what each template is. Give every page a short, plain title and a description and they do the rest.
 
+`src/components/docs/TwoColumnContent.astro` is a copy of Starlight's own, changed so the organisation footer (`OrgFooter.astro`) sits after `<main>` and screen readers list it as the page footer. When you upgrade Starlight, diff it against `node_modules/@astrojs/starlight/dist/components/TwoColumnContent.astro` and carry over anything new.
+
 To add a page, drop a Markdown or MDX file in the template's folder and add it to that template's sidebar. `npm run build` checks every internal link and heading anchor across the docs and fails if one is broken.
 
 The build also writes the docs out for LLMs: `llms.txt` lists the templates and their key pages, `llms-full.txt` and `llms-small.txt` hold everything, and `_llms-txt/` has one file per template and one for the brand, so a model asked about one template only has to read that one. A new template's file appears once it's in `src/data/templates.ts`.
