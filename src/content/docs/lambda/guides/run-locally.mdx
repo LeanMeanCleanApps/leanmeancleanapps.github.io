@@ -9,6 +9,8 @@ import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 The image is built on the [AWS Lambda .NET base image](https://gallery.ecr.aws/lambda/dotnet), which includes the Lambda runtime interface emulator. Your function runs locally exactly the way Lambda runs it, just with fewer invoices.
 
+The `run` stage also runs `dnf upgrade` when it builds. Security fixes often reach Amazon Linux before the Lambda base image picks them up, so rebuild the image now and then and you get them too.
+
 ## Build and run
 
 <Tabs syncKey="runner">
