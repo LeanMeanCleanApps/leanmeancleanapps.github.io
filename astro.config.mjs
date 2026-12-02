@@ -168,7 +168,7 @@ export default defineConfig({
         Hero: './src/components/docs/Hero.astro',
         ThemeSelect: './src/components/docs/ThemeSelect.astro',
         Sidebar: './src/components/docs/Sidebar.astro',
-        Footer: './src/components/docs/Footer.astro',
+        TwoColumnContent: './src/components/docs/TwoColumnContent.astro',
       },
       plugins: [
         starlightSidebarTopics(

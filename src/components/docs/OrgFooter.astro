@@ -1,0 +1,83 @@
+---
+// The organisation footer under every docs page. TwoColumnContent renders it after <main>, so it's the
+// page's footer landmark ("content information" to a screen reader) and not part of the article.
+// Starlight's own footer (Edit page, Last updated, Previous and Next) stays inside <main>, because it
+// belongs to the page.
+const community = 'https://github.com/LeanMeanCleanApps/.github/blob/main';
+---
+
+<div class="cl-footer-panel">
+  <footer class="cl-footer">
+    <a class="cl-org" href="/">
+      <img src="/logos/org-spectrum-small-tile.svg" alt="Lean Mean Clean Apps logo" aria-hidden="true" width="28" height="28" />
+      <span>Part of <b>Lean Mean Clean Apps</b></span>
+    </a>
+    <nav aria-label="Lean Mean Clean Apps">
+      <a href={`${community}/SUPPORT.md`}>Support</a>
+      <a href={`${community}/SECURITY.md`}>Security</a>
+      <a href={`${community}/CONTRIBUTING.md`}>Contributing</a>
+      <a href="/accessibility/">Accessibility</a>
+      <a href="/brand/">Brand</a>
+      <a href="https://github.com/sponsors/stphnwlsh">Sponsor</a>
+    </nav>
+    <p>
+      Made by the <a href="/">Lean Mean Clean Apps</a> team with strong coffee and a healthy disregard for pomp and
+      ceremony. Not affiliated with Uncle Bob, a certain billionaire's chest piece, or anyone with a marketing budget.
+    </p>
+  </footer>
+</div>
+
+<style>
+  /* Lines up with Starlight's content panel above it, and takes over <main>'s 3vh bottom padding
+     (see TwoColumnContent.astro). */
+  .cl-footer-panel {
+    padding: 0.5rem var(--sl-content-pad-x) calc(1.5rem + 3vh);
+  }
+
+  .cl-footer {
+    max-width: var(--sl-content-width);
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--sl-color-gray-5);
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    text-align: center;
+  }
+
+  .cl-footer a {
+    color: inherit;
+  }
+
+  .cl-org {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    font-size: var(--sl-text-sm);
+  }
+
+  .cl-org b {
+    font-family: var(--lmca-font-display);
+    color: var(--sl-color-white);
+  }
+
+  .cl-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1rem;
+  }
+
+  .cl-footer p {
+    margin: 0;
+    max-width: 40rem;
+  }
+
+  @media (min-width: 72rem) {
+    .cl-footer {
+      margin-inline: var(--sl-content-margin-inline, auto);
+    }
+  }
+</style>
