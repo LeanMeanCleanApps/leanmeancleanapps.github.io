@@ -382,3 +382,18 @@ pre {
   font-family: var(--lmca-font-display);
   color: var(--sl-color-white);
 }
+
+/* A wide diagram with a stacked twin for narrow screens, so its labels stay readable on a phone. */
+.cl-diagram-narrow {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .cl-diagram-wide {
+    display: none;
+  }
+
+  .cl-diagram-narrow {
+    display: block;
+  }
+}
