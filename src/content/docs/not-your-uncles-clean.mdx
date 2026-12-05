@@ -14,14 +14,11 @@ What popped out was one shared middle and a thin outside you can swap. It looked
 
 ## Side by side
 
-<svg class="cl-diagram" viewBox="0 0 760 440" role="img" aria-label="Textbook Clean Architecture has four stacked projects: Web, Application, Domain and Infrastructure, with an interface for most classes. Lean Mean Clean has five front doors, one per template, over one shared Application project and one Infrastructure project, with three interfaces in total.">
+<svg class="cl-diagram cl-diagram-wide" viewBox="0 0 760 440" role="img" aria-label="Textbook Clean Architecture has four stacked projects: Web, Application, Domain and Infrastructure, with an interface for most classes. Lean Mean Clean has five front doors, one per template, over one shared Application project and one Infrastructure project, with three interfaces in total.">
   <defs>
     <marker id="cl-uncle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6E9A43" /></marker>
   </defs>
-  <g font-size="15" font-weight="800" letter-spacing="1.5" fill="currentColor">
-    <text x="20" y="26">TEXTBOOK</text>
-    <text x="410" y="26">LEAN MEAN CLEAN</text>
-  </g>
+  <text x="20" y="26" font-size="15" font-weight="800" letter-spacing="1.5" fill="currentColor">TEXTBOOK</text>
   <g fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 5">
     <rect x="20" y="44" width="330" height="70" rx="14" />
     <rect x="20" y="136" width="330" height="70" rx="14" />
@@ -43,35 +40,95 @@ What popped out was one shared middle and a thin outside you can swap. It looked
     <line x1="185" y1="208" x2="185" y2="224" />
     <line x1="185" y1="318" x2="185" y2="302" />
   </g>
-  <g font-size="11" font-weight="700" text-anchor="middle" fill="#0B132A">
-    <rect x="410" y="44" width="62" height="52" rx="12" fill="#10B981" /><text x="441" y="74">Minimal</text>
-    <rect x="477" y="44" width="62" height="52" rx="12" fill="#8B5CF6" /><text x="508" y="74">MCP</text>
-    <rect x="544" y="44" width="62" height="52" rx="12" fill="#EC4899" /><text x="575" y="74">GraphQL</text>
-    <rect x="611" y="44" width="62" height="52" rx="12" fill="#3B82F6" /><text x="642" y="74">Web API</text>
-    <rect x="678" y="44" width="62" height="52" rx="12" fill="#F59E0B" /><text x="709" y="74">Lambda</text>
+  <text x="20" y="424" font-size="13" fill="currentColor" opacity="0.75">Four or five projects, an interface per class</text>
+  <g transform="translate(390 0)">
+    <text x="20" y="26" font-size="15" font-weight="800" letter-spacing="1.5" fill="currentColor">LEAN MEAN CLEAN</text>
+    <g font-size="11" font-weight="700" text-anchor="middle" fill="#0B132A">
+      <rect x="20" y="44" width="62" height="52" rx="12" fill="#10B981" /><text x="51" y="74">Minimal</text>
+      <rect x="87" y="44" width="62" height="52" rx="12" fill="#8B5CF6" /><text x="118" y="74">MCP</text>
+      <rect x="154" y="44" width="62" height="52" rx="12" fill="#EC4899" /><text x="185" y="74">GraphQL</text>
+      <rect x="221" y="44" width="62" height="52" rx="12" fill="#3B82F6" /><text x="252" y="74">Web API</text>
+      <rect x="288" y="44" width="62" height="52" rx="12" fill="#F59E0B" /><text x="319" y="74">Lambda</text>
+    </g>
+    <text x="20" y="118" font-size="13" fill="currentColor" opacity="0.75">Presentation: one front door per template</text>
+    <rect x="20" y="136" width="330" height="162" rx="14" fill="#6E9A43" />
+    <g fill="#FBFAF8">
+      <text x="40" y="166" font-size="15" font-weight="700">Application, the same in all five</text>
+      <text x="40" y="194" font-size="13">Feature folders, one folder per use case</text>
+      <text x="40" y="216" font-size="13">Command, handler and validator together</text>
+      <text x="40" y="238" font-size="13">Plain records, no Domain project</text>
+      <text x="40" y="260" font-size="13">No services, TimeProvider for time</text>
+      <text x="40" y="282" font-size="13">Three repository interfaces</text>
+    </g>
+    <rect x="20" y="320" width="330" height="70" rx="14" fill="#FBFAF8" stroke="#0B132A" stroke-opacity="0.2" />
+    <g fill="#0B132A">
+      <text x="40" y="348" font-size="15" font-weight="700">Infrastructure, the same in all five</text>
+      <text x="40" y="371" font-size="13" opacity="0.8">One class, LINQ straight on the DbContext</text>
+    </g>
+    <g stroke="#6E9A43" stroke-width="3" marker-end="url(#cl-uncle-arrow)">
+      <line x1="320" y1="108" x2="320" y2="132" />
+      <line x1="320" y1="318" x2="320" y2="302" />
+    </g>
+    <text x="20" y="424" font-size="13" fill="currentColor" opacity="0.75">Three projects, three interfaces</text>
   </g>
-  <text x="410" y="118" font-size="13" fill="currentColor" opacity="0.75">Presentation: one front door per template</text>
-  <rect x="410" y="136" width="330" height="162" rx="14" fill="#6E9A43" />
-  <g fill="#FBFAF8">
-    <text x="430" y="166" font-size="15" font-weight="700">Application, the same in all five</text>
-    <text x="430" y="194" font-size="13">Feature folders, one folder per use case</text>
-    <text x="430" y="216" font-size="13">Command, handler and validator together</text>
-    <text x="430" y="238" font-size="13">Plain records, no Domain project</text>
-    <text x="430" y="260" font-size="13">No services, TimeProvider for time</text>
-    <text x="430" y="282" font-size="13">Three repository interfaces</text>
+</svg>
+
+<svg class="cl-diagram cl-diagram-narrow" viewBox="0 0 370 880" role="img" aria-label="Textbook Clean Architecture has four stacked projects: Web, Application, Domain and Infrastructure, with an interface for most classes. Lean Mean Clean has five front doors, one per template, over one shared Application project and one Infrastructure project, with three interfaces in total.">
+  <defs>
+    <marker id="cl-uncle-arrow-narrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6E9A43" /></marker>
+  </defs>
+  <text x="20" y="26" font-size="15" font-weight="800" letter-spacing="1.5" fill="currentColor">TEXTBOOK</text>
+  <g fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 5">
+    <rect x="20" y="44" width="330" height="70" rx="14" />
+    <rect x="20" y="136" width="330" height="70" rx="14" />
+    <rect x="20" y="228" width="330" height="70" rx="14" />
+    <rect x="20" y="320" width="330" height="70" rx="14" />
   </g>
-  <rect x="410" y="320" width="330" height="70" rx="14" fill="#FBFAF8" stroke="#0B132A" stroke-opacity="0.2" />
-  <g fill="#0B132A">
-    <text x="430" y="348" font-size="15" font-weight="700">Infrastructure, the same in all five</text>
-    <text x="430" y="371" font-size="13" opacity="0.8">One class, LINQ straight on the DbContext</text>
+  <g fill="currentColor">
+    <text x="40" y="72" font-size="15" font-weight="700">Web</text>
+    <text x="40" y="95" font-size="13" opacity="0.75">Controllers, DTOs, mapping profiles</text>
+    <text x="40" y="164" font-size="15" font-weight="700">Application</text>
+    <text x="40" y="187" font-size="13" opacity="0.75">IThingService, IDateTime, IUnitOfWork...</text>
+    <text x="40" y="256" font-size="15" font-weight="700">Domain</text>
+    <text x="40" y="279" font-size="13" opacity="0.75">Value objects, events, specifications</text>
+    <text x="40" y="348" font-size="15" font-weight="700">Infrastructure</text>
+    <text x="40" y="371" font-size="13" opacity="0.75">IRepository&lt;T&gt; and a unit of work on DbSet&lt;T&gt;</text>
   </g>
-  <g stroke="#6E9A43" stroke-width="3" marker-end="url(#cl-uncle-arrow)">
-    <line x1="710" y1="108" x2="710" y2="132" />
-    <line x1="710" y1="318" x2="710" y2="302" />
+  <g stroke="#6E9A43" stroke-width="3" marker-end="url(#cl-uncle-arrow-narrow)">
+    <line x1="185" y1="116" x2="185" y2="132" />
+    <line x1="185" y1="208" x2="185" y2="224" />
+    <line x1="185" y1="318" x2="185" y2="302" />
   </g>
-  <g font-size="13" fill="currentColor" opacity="0.75">
-    <text x="20" y="424">Four or five projects, an interface per class</text>
-    <text x="410" y="424">Three projects, three interfaces</text>
+  <text x="20" y="424" font-size="13" fill="currentColor" opacity="0.75">Four or five projects, an interface per class</text>
+  <g transform="translate(0 440)">
+    <text x="20" y="26" font-size="15" font-weight="800" letter-spacing="1.5" fill="currentColor">LEAN MEAN CLEAN</text>
+    <g font-size="11" font-weight="700" text-anchor="middle" fill="#0B132A">
+      <rect x="20" y="44" width="62" height="52" rx="12" fill="#10B981" /><text x="51" y="74">Minimal</text>
+      <rect x="87" y="44" width="62" height="52" rx="12" fill="#8B5CF6" /><text x="118" y="74">MCP</text>
+      <rect x="154" y="44" width="62" height="52" rx="12" fill="#EC4899" /><text x="185" y="74">GraphQL</text>
+      <rect x="221" y="44" width="62" height="52" rx="12" fill="#3B82F6" /><text x="252" y="74">Web API</text>
+      <rect x="288" y="44" width="62" height="52" rx="12" fill="#F59E0B" /><text x="319" y="74">Lambda</text>
+    </g>
+    <text x="20" y="118" font-size="13" fill="currentColor" opacity="0.75">Presentation: one front door per template</text>
+    <rect x="20" y="136" width="330" height="162" rx="14" fill="#6E9A43" />
+    <g fill="#FBFAF8">
+      <text x="40" y="166" font-size="15" font-weight="700">Application, the same in all five</text>
+      <text x="40" y="194" font-size="13">Feature folders, one folder per use case</text>
+      <text x="40" y="216" font-size="13">Command, handler and validator together</text>
+      <text x="40" y="238" font-size="13">Plain records, no Domain project</text>
+      <text x="40" y="260" font-size="13">No services, TimeProvider for time</text>
+      <text x="40" y="282" font-size="13">Three repository interfaces</text>
+    </g>
+    <rect x="20" y="320" width="330" height="70" rx="14" fill="#FBFAF8" stroke="#0B132A" stroke-opacity="0.2" />
+    <g fill="#0B132A">
+      <text x="40" y="348" font-size="15" font-weight="700">Infrastructure, the same in all five</text>
+      <text x="40" y="371" font-size="13" opacity="0.8">One class, LINQ straight on the DbContext</text>
+    </g>
+    <g stroke="#6E9A43" stroke-width="3" marker-end="url(#cl-uncle-arrow-narrow)">
+      <line x1="320" y1="108" x2="320" y2="132" />
+      <line x1="320" y1="318" x2="320" y2="302" />
+    </g>
+    <text x="20" y="424" font-size="13" fill="currentColor" opacity="0.75">Three projects, three interfaces</text>
   </g>
 </svg>
 
