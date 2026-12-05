@@ -129,6 +129,15 @@ Coding agents are good at this. Ask yours to apply the patch, resolve the confli
 
 Each release's notes on GitHub link here. Each release gets a few lines below on what's worth bringing in and anything that needs care, newest first.
 
+### 2027.01.01
+
+{/* DRAFT: finish once the January security changes merge, then set the heading to the real release number after the 1st. */}
+
+- **`.lmca.json`.** New solutions record the release and options that made them. The patch adds it to yours, so the next upgrade can skip the detective work.
+- **Packages.** The Microsoft.Extensions testing and logging packages go back to the .NET 10 line, and Serilog and the template tooling stay on it too, so nothing in `Directory.Packages.props` runs a major ahead of the rest. Worth taking as a whole. If you've bumped any of them yourself, expect a conflict and keep whichever version you meant.
+- **Coding agents.** Jacques moves out of `.agents/agents/jacques.md` and into `AGENTS.md`, planning and handoffs move into a new `planning-and-handoff` skill, and the skill examples match the code again. If you've edited `AGENTS.md`, this is where conflicts turn up. Keep your own **Where we track work** line.
+- **Security.** To be written once the safe-by-default changes merge.
+
 ### 2026.12.02.258
 
 The release we launched with. Solutions made from it don't have a `.lmca.json`; see [Find your release and options](#find-your-release-and-options).
