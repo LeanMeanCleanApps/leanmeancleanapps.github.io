@@ -43,7 +43,7 @@ Each option is a `dotnet new` option:
 | `authentication` | `--include-auth`, with `--authority` and `--audience` from inside it. Leave all three off when it's `null` |
 
 <Aside type="note" title="No .lmca.json?">
-Your solution came from the December 2026 release or earlier. Releases come once a month, so the date of your first commit tells you which one: `git log --reverse --format=%cs | head -1`, then pick the last release on or before that date from the [releases page](https://github.com/LeanMeanCleanApps/CleanMinimalApi/releases). The options are in the solution too:
+Your solution came from the December 2026 release or earlier. Releases come once a month, so the date of your first commit tells you which one: `git log --max-parents=0 --format=%cs`, then pick the last release on or before that date from the [releases page](https://github.com/LeanMeanCleanApps/CleanMinimalApi/releases). The options are in the solution too:
 
 - **Name**: your `.slnx` file's name, without the extension.
 - **Author name**: `<Authors>` in `src/Presentation/Presentation.csproj`. Skip it if that still says Stephen Walsh, and thanks for the credit.
@@ -61,7 +61,7 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 1. Generate a copy of the release you started from:
 
    ```bash
-   dotnet new install CleanMinimalApi.Template::2027.01.01.412
+   dotnet new install CleanMinimalApi.Template@2027.01.01.412
    dotnet new cleanminimalapi --name WorksOnMyMachine.Movies --authorName "Jane Citizen" --include-auth --authority https://login.example.com --output ../upgrade/old --no-restore
    ```
 
@@ -75,7 +75,7 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 3. Diff the two copies into a patch:
 
    ```bash
-   (cd ../upgrade && git diff --no-index --binary old new > template.patch)
+   git -C ../upgrade diff --no-index --binary --output=template.patch old new
    ```
 
    An empty patch means the template hasn't changed anything that touches your solution. You're up to date; go and have a coffee.
@@ -90,7 +90,7 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 
    Files you never touched just take the new version. Files you changed get merged with the template's changes. Where you both changed the same lines, git leaves conflict markers, exactly like a merge, and `git status` lists the file as both modified. Sort each one out, then `git add` it.
 
-   Git says "Falling back to direct application" for files the template added. That's fine; there was nothing to merge them with. The patch updates `.lmca.json` too, so the next upgrade starts from here.
+   Git says "Falling back to direct application" for files the template added or removed. That's fine; there was nothing to merge them with. The patch updates `.lmca.json` too, so the next upgrade starts from here.
 
 5. Build, test and check the format, as CI would:
 
@@ -104,8 +104,9 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 
    ```bash
    git commit -m "Upgrade to template release 2027.02.01.430"
-   rm -rf ../upgrade
    ```
+
+   Then delete the `upgrade` folder. It's done its job.
 
 </Steps>
 
@@ -120,6 +121,8 @@ The patch is yours to edit. Skip whole folders with `--exclude`, or take only so
 ```bash
 git apply --3way -p2 --exclude='.agents/*' ../upgrade/template.patch
 ```
+
+One catch: the patch always moves `.lmca.json` to the new release, so the next upgrade starts from there and won't offer you the parts you skipped. If you might want them later, keep the patch somewhere, or add `--exclude='.lmca.json'` and stay on the old release until you've taken the lot.
 
 Or open `template.patch` and read it first. Anything in `src/Application` and `src/Infrastructure` is the same in all five templates, so a fix there is usually worth having. Anything in `src/Presentation` is the API itself, where your own changes most likely live.
 
