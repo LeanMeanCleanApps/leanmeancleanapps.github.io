@@ -123,6 +123,13 @@ Coding agents are good at this. Ask yours to apply the patch, resolve the confli
 
 Each release's notes on GitHub link here. Each release gets a few lines below on what's worth bringing in and anything that needs care, newest first.
 
+### 2027.01.01
+
+The safe by default release. It brings a throttle on the HTTP API and Compose ports that only listen on your machine. The [security reference](/lambda/reference/security/) has the full list. Two changes need care:
+
+- **The HTTP routes are throttled.** `serverless.template` gains `Globals.HttpApi.DefaultRouteSettings` with 50 requests a second and bursts of 100. Raise the numbers there before you deploy if your callers need more.
+- **The image builds as `Production`.** `docker-compose.yml` now sets `DOTNET_ENVIRONMENT=docker` itself, so local runs behave as before.
+
 ### 2026.12.02.374
 
 The release we launched with. Solutions made from it don't have a `.lmca.json`; see [Find your release and options](#find-your-release-and-options).

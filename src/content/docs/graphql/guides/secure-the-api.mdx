@@ -46,7 +46,7 @@ You don't need your real authority to try the API. Let .NET make you a developme
 dotnet user-jwts create --project src/Presentation
 ```
 
-It prints a token, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else, because user secrets and that file only load in `Development`.
+It prints a token, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else: user secrets and that file only load in `Development`, and the API refuses to start with development tokens set up in any other environment. If you commit the file, everyone's `dotnet run` switches to development tokens, and each person makes their own with the same command.
 
 In Nitro at [https://localhost:7331/graphql](https://localhost:7331/graphql), open the connection settings and add a header: `Authorization` with `Bearer <token>`. The schema loads once the header is there. Run `dotnet user-jwts create` again for a fresh token. To go back to your authority, run `dotnet user-jwts clear --project src/Presentation` and delete the `Authentication` block from `appsettings.Development.json`.
 
@@ -71,7 +71,7 @@ Copy across what's new: the `Microsoft.AspNetCore.Authentication.JwtBearer` pack
   { "errors": [ { "message": "The current user is not authorized to access this resource.", "extensions": { "code": "AUTH_NOT_AUTHENTICATED" } } ] }
   ```
 
-- The `version` query needs one too. So does the schema: introspection and the `?sdl` download answer only with a token, so nobody can map the API without signing in, and Nitro shows an empty schema until you add one. Nitro itself, `/health/live` and `/health/ready` stay open, so load balancers and curious humans can still check the lights are on.
+- The `version` query needs one too. So does the schema: introspection answers only with a token and the `?sdl` download is switched off, so nobody can map the API without signing in, and Nitro shows an empty schema until you add one. Nitro itself, `/health/live` and `/health/ready` stay open, so load balancers and curious humans can still check the lights are on.
 - Tokens are validated against the authority's published keys, so there's no secret to store and nothing to rotate on your side.
 
 ## How it works

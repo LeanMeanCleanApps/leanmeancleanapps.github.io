@@ -15,8 +15,9 @@ A new solution is safe by default without any setup. Each protection lives in on
 | --- | --- | --- |
 | Won't start deployed and open | In any environment except `Development` and `docker`, the server stops at startup with a message if authentication is off. A new environment name fails closed | `Authentication:AllowAnonymous` |
 | `https` authority | With authentication on, a set `Authentication:Authority` has to be an absolute `https` URL, in every environment | Nothing; fix the URL |
+| Development tokens stay in `Development` | With authentication on, the server refuses to start with `dotnet user-jwts` tokens set up in any other environment, because they replace the authority | Nothing; remove `Authentication:Schemes:Bearer` there |
 | Security headers | Every response, errors and health checks included, gets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` | `Security/SecurityHeaders.cs` |
-| `Origin` check on `/mcp` | A browser request from another site gets `403 Forbidden`, so a web page can't reach a server on your machine through DNS rebinding. Requests without an `Origin`, and from `localhost` on any port, get through | `Mcp:AllowedOrigins` |
+| `Origin` check on `/mcp` | A browser request from another site gets `403 Forbidden`, so a web page can't reach a server on your machine through DNS rebinding. Requests without an `Origin`, and from `localhost` on any port, get through. A refused origin is logged as a warning | `Mcp:AllowedOrigins` |
 | HSTS and HTTPS redirection | HSTS outside `Development`, and a redirect to HTTPS once the server knows an HTTPS port | [Ship the container](/mcp/guides/ship-the-container/#put-it-behind-https) |
 | Compose ports on `127.0.0.1` | `docker compose up` only listens on your machine, not your whole network | `docker-compose.yml` |
 | Locked-down image | The image runs as the non-root `app` user and as `Production` unless you pass another environment | `DOTNET_ENVIRONMENT` |

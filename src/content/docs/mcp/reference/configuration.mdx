@@ -20,7 +20,7 @@ Every setting in `appsettings.json` can be overridden with an environment variab
 | `Authentication__Audience` | empty | The audience access tokens must be issued for, usually the server's own URL. Only with `--include-auth` |
 | `Authentication__Scopes__0`, `__1`, ... | none | The scopes clients should ask for, published in the protected resource metadata |
 | `Authentication__AllowAnonymous` | `false` | Lets an environment other than `Development` and `docker` start without authentication. Without it, a deployed copy with authentication off refuses to start. See [security](/mcp/reference/security/) |
-| `Mcp__AllowedOrigins__0`, `__1`, ... | none | Browser origins allowed to call `/mcp`, such as `https://chat.example.com`. Requests without an `Origin` header, and from `localhost` on any port, are always allowed |
+| `Mcp__AllowedOrigins__0`, `__1`, ... | none | Browser origins allowed to call `/mcp`, such as `https://chat.example.com`. Requests without an `Origin` header, and from `localhost` on any port, are always allowed. A page on a different origin from the server also needs a CORS policy, which the template leaves to you |
 | `RateLimiting__PermitLimit` | `0` | Requests each client IP address may make in each window. `0` leaves the limiter off. Only in solutions created with `--include-rate-limiting` |
 | `RateLimiting__Window` | `00:01:00` | The length of each window. Only with `--include-rate-limiting` |
 | `Serilog__MinimumLevel__Default` | `Information` | The minimum log level. `appsettings.Development.json` lowers it to `Debug`, and `appsettings.json` also overrides `Microsoft`, `Microsoft.AspNetCore` and `System` |

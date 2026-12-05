@@ -15,8 +15,9 @@ A new solution is safe by default without any setup. Each protection lives in on
 | --- | --- | --- |
 | Won't start deployed and open | In any environment except `Development` and `docker`, the API stops at startup with a message if authentication is off. A new environment name fails closed | `Authentication:AllowAnonymous` |
 | `https` authority | With authentication on, a set `Authentication:Authority` has to be an absolute `https` URL, in every environment | Nothing; fix the URL |
+| Development tokens stay in `Development` | With authentication on, the API refuses to start with `dotnet user-jwts` tokens set up in any other environment, because they replace the authority | Nothing; remove `Authentication:Schemes:Bearer` there |
 | Security headers | Every response, errors and health checks included, gets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` | `Security/SecurityHeaders.cs` |
-| Schema behind the token | With authentication on, introspection and the `?sdl` schema download answer only with a token, so nobody can map the API without signing in | `--include-auth` |
+| Schema behind the token | With authentication on, introspection answers only with a token and the `?sdl` schema download is switched off, so nobody can map the API without signing in | `--include-auth` |
 | HSTS and HTTPS redirection | HSTS outside `Development`, and a redirect to HTTPS once the API knows an HTTPS port | [Ship the container](/graphql/guides/ship-the-container/#put-it-behind-https) |
 | Compose ports on `127.0.0.1` | `docker compose up` only listens on your machine, not your whole network | `docker-compose.yml` |
 | Locked-down image | The image runs as the non-root `app` user and as `Production` unless you pass another environment | `DOTNET_ENVIRONMENT` |
@@ -52,7 +53,8 @@ Deployed means any environment other than `Development` and `docker`. "Open on p
 | Path | Open on purpose | With `--include-auth` |
 | --- | --- | --- |
 | `/graphql` queries and mutations | Open to anyone, including adding, changing and deleting reviews | Token required for every movie, author, review and `version` field |
-| `/graphql` schema (introspection, `?sdl`) | Open | Token required |
+| `/graphql` schema by introspection | Open | Token required |
+| `/graphql?sdl` schema download | Open | Switched off |
 | `/graphql` in a browser (Nitro) | Open | Opens, with an empty schema until you add a token |
 | `/health/live`, `/health/ready` | Open | Open |
 
