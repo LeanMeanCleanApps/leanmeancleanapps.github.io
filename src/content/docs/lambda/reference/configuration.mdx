@@ -25,7 +25,7 @@ sidebar:
 | `otel-collector` | The [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), configured by `otel-collector.yaml` | 7353 (gRPC), 7354 (HTTP) |
 | `aspire-dashboard` | The [Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/standalone), where the collector sends everything | 7352 |
 
-The ports are the ones on your machine. Each template has its own block of ten, so this one uses 7350 to 7359 and runs beside a solution made from any other template: Minimal API 7310, MCP 7320, GraphQL 7330, Web API 7340 and Lambda Function 7350. Inside their containers the emulator, dashboard and collector keep their usual ports.
+The ports are the ones on your machine, bound to `127.0.0.1` so nothing else on your network can reach them. Each template has its own block of ten, so this one uses 7350 to 7359 and runs beside a solution made from any other template: Minimal API 7310, MCP 7320, GraphQL 7330, Web API 7340 and Lambda Function 7350. Inside their containers the emulator, dashboard and collector keep their usual ports.
 
 ## Docker build arguments
 
@@ -33,7 +33,7 @@ The ports are the ones on your machine. Each template has its own block of ten, 
 | --- | --- | --- |
 | `VERSION_PREFIX` | `1.0.0.0` | The version stamped into the assemblies |
 | `VERSION_SUFFIX` | none | A prerelease label added to the version |
-| `ENVIRONMENT` | `docker` | Sets `DOTNET_ENVIRONMENT` during the build and tests |
+| `ENVIRONMENT` | `Production` | Sets `DOTNET_ENVIRONMENT` during the build and tests. The running image sets none, so .NET treats it as `Production` until you pass one |
 | `BASE_IMAGE_REPO`, `BASE_IMAGE_BUILD`, `BASE_IMAGE_BUILD_TAG` | `mcr.microsoft.com`, `dotnet/sdk`, `10.0-alpine` | The SDK image used to build and test |
 | `BASE_IMAGE_RUNTIME_REPO`, `BASE_IMAGE_RUNTIME`, `BASE_IMAGE_RUNTIME_TAG` | `public.ecr.aws`, `lambda/dotnet`, `10` | The Lambda base image the function runs on |
 

@@ -29,7 +29,7 @@ When started with `docker compose up -d --build`, the MCP Inspector runs inside 
 
 ## Port 7320 or 7321 is already in use
 
-**Symptom:** `dotnet run` stops with `Failed to bind to address https://127.0.0.1:7321: address already in use`, or `docker compose up` fails with `Bind for 0.0.0.0:7320 failed: port is already allocated`.
+**Symptom:** `dotnet run` stops with `Failed to bind to address https://127.0.0.1:7321: address already in use`, or `docker compose up` fails with `Bind for 127.0.0.1:{port} failed: port is already allocated`.
 
 Each Lean Mean Clean template has its own block of ten ports so different templates don't step on each other. Clean Model Context Protocol uses `7320` to `7329` (`7320` HTTP, `7321` HTTPS, `7322` Aspire dashboard, `7323` and `7324` OpenTelemetry Collector, `7325` MCP Inspector, `7326` Open WebUI chat demo). A clash usually means an earlier copy of this template is still running somewhere, quietly hogging the port.
 
@@ -49,7 +49,7 @@ Each Lean Mean Clean template has its own block of ten ports so different templa
 
 **Symptom:** `curl` or an MCP client fails against `https://localhost:7321/mcp` with a TLS certificate error, or calling `http://localhost:7320/mcp` under `dotnet run` returns `307 Temporary Redirect`.
 
-In the `local` environment (`dotnet run --project ./src/Presentation`), Kestrel listens on both `http://localhost:7320` and `https://localhost:7321` and redirects HTTP to HTTPS. The development certificate is new to your machine, so your browser treats it like a stranger until you introduce them.
+In the `Development` environment (`dotnet run --project ./src/Presentation`), Kestrel listens on both `http://localhost:7320` and `https://localhost:7321` and redirects HTTP to HTTPS. The development certificate is new to your machine, so your browser treats it like a stranger until you introduce them.
 
 - Trust the .NET development certificate once on your machine:
   ```bash
@@ -84,6 +84,22 @@ dotnet new cleanmodelcontextprotocol --name WorksOnMyMachine.Movies \
 ```
 
 See [Secure the server](/mcp/guides/secure-the-server/) for configuring OAuth 2.1 tokens after generation.
+
+## The deployed server won't start: `has no authentication, so anyone could call it`
+
+**Symptom:** The container or host stops at startup with `InvalidOperationException: The 'Production' environment has no authentication, so anyone could call it.`
+
+That's on purpose. Every environment except `Development` and `docker` counts as deployed, and the server won't run open there by accident. A plain `docker run` of the image counts too, because the image runs as `Production` unless told otherwise.
+
+- To protect it, create the solution with `--include-auth` and set `Authentication__Authority` for that environment. See [Secure the server](/mcp/guides/secure-the-server/).
+- To run it open on purpose, set `Authentication__AllowAnonymous=true` for that environment.
+- To try the image on your machine, pass `-e DOTNET_ENVIRONMENT=docker`, as `docker compose` does.
+
+## `Authentication:Authority must be an absolute https URL`
+
+**Symptom:** Startup stops with `InvalidOperationException: Authentication:Authority must be an absolute https URL, such as https://login.example.com`.
+
+The server checks tokens against signing keys it downloads from the authority, and keys fetched over plain HTTP could be swapped on the way, so it refuses to try. Point `Authentication__Authority` at the `https` address of your authorization server. To try the server without one, use a [development token](/mcp/guides/secure-the-server/#try-it-on-your-machine) instead.
 
 ## Docker is not running
 

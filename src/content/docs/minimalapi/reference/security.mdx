@@ -1,0 +1,62 @@
+---
+title: "Security"
+description: "What a new solution does to stay safe by default, the options that add more, and what a deployed copy exposes."
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A new solution is safe by default without any setup. Each protection lives in one small class in `src/Presentation/Security/`, switched on in one place at startup, so it's easy to find, read and change. The `security-defaults` skill in `.agents/skills` walks your coding agent through the same list.
+
+## On by default
+
+| Protection | What it does | Change it with |
+| --- | --- | --- |
+| Won't start deployed and open | In any environment except `Development` and `docker`, the API stops at startup with a message if authentication is off. A new environment name fails closed | `Authentication:AllowAnonymous` |
+| `https` authority | With authentication on, a set `Authentication:Authority` has to be an absolute `https` URL, in every environment | Nothing; fix the URL |
+| Security headers | Every response, errors and health checks included, gets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` | `Security/SecurityHeaders.cs` |
+| HSTS and HTTPS redirection | HSTS outside `Development`, and a redirect to HTTPS once the API knows an HTTPS port | [Ship the container](/minimalapi/guides/ship-the-container/#put-it-behind-https) |
+| Compose ports on `127.0.0.1` | `docker compose up` only listens on your machine, not your whole network | `docker-compose.yml` |
+| Locked-down image | The image runs as the non-root `app` user and as `Production` unless you pass another environment | `DOTNET_ENVIRONMENT` |
+
+There's no `Content-Security-Policy` on purpose. Scalar is served from the same app and needs scripts, styles and frames of its own, so a strict policy would break more than it protects. Add one if your API has no browser tools to serve.
+
+## Options that add more
+
+| Option | What it adds |
+| --- | --- |
+| `--include-auth` | JWT bearer authentication against your authorization server, with development tokens from `dotnet user-jwts` for trying it locally. See [Secure the API](/minimalapi/guides/secure-the-api/) |
+| `--include-rate-limiting` | A fixed window rate limiter per client IP address. Off until you set `RateLimiting:PermitLimit` |
+
+### Rate limiting
+
+With `--include-rate-limiting`, set how many requests each client may make in each window:
+
+```bash
+RateLimiting__PermitLimit=100
+RateLimiting__Window=00:01:00
+```
+
+Past the limit, the API answers `429 Too Many Requests` with a `Retry-After` header. `/health` is never limited, so a busy client can't make the API look down to its host, and the limiter runs before authentication, so a flood of calls without a token is limited too.
+
+<Aside type="caution" title="Behind a proxy">
+  Behind a load balancer or reverse proxy, every request arrives from the proxy's address, so every client shares one window. Set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` and the API reads each client's address from the proxy's `X-Forwarded-For` header instead, or do the limiting at the proxy.
+</Aside>
+
+## What a deployed copy exposes
+
+Deployed means any environment other than `Development` and `docker`. "Open on purpose" is a solution without authentication that sets `Authentication__AllowAnonymous=true`; without that setting it doesn't start at all.
+
+| Path | Open on purpose | With `--include-auth` |
+| --- | --- | --- |
+| `/api/movies`, `/api/authors`, `/api/reviews` | Open to anyone, including adding, changing and deleting reviews | Token required |
+| `/api/version` | Open | Token required |
+| `/scalar`, `/openapi/v1.json` | Open | Open, but **Send** needs a token |
+| `/health/live`, `/health/ready` | Open | Open |
+
+The readiness check says whether the database can be reached and nothing more. Errors come back as problem details, without stack traces.
+
+## Left to you
+
+These are reference templates, so some things stop at the door on purpose: which identity provider you use and which claims it checks, TLS (end it at your proxy or platform), a CORS policy (there's none, so browsers on other sites can't call the API), and where secrets live (the template has none to keep). Report a security problem in the template itself privately, as the [security policy](https://github.com/LeanMeanCleanApps/.github/blob/main/SECURITY.md) explains.

@@ -26,15 +26,19 @@ The version is stamped into the assemblies, so `the version tool` tells you exac
 
 | Environment | Logs | Sample data | Meant for |
 | --- | --- | --- | --- |
-| `local` | Console | On | `dotnet run` on your machine |
+| `Development` | Console | On | `dotnet run` on your machine |
 | `docker` | Console, and OTLP through the collector | On | `docker compose up` on your machine |
 | Anything else | Whatever you configure | Off | Production, staging, and anywhere data matters |
 
-For production, pick a name like `production`, add an `appsettings.production.json` with a Serilog sink you can read, and leave `Database:SeedSampleData` alone. The default is off, so a fresh database stays empty until something real writes to it.
+The image sets no environment of its own, so it runs as `Production` until you pass `DOTNET_ENVIRONMENT`. Add an `appsettings.Production.json` with a Serilog sink you can read, and leave `Database:SeedSampleData` alone. The default is off, so a fresh database stays empty until something real writes to it.
+
+<Aside type="caution" title="It won't start open">
+  Every environment except `Development` and `docker` counts as deployed. With authentication off, the server refuses to start there and says why, so nobody ships an open server by accident. If open is what you want, say so with `Authentication__AllowAnonymous=true`. The [security reference](/mcp/reference/security/) has the full list of what's on by default.
+</Aside>
 
 ## Put it behind HTTPS
 
-The container only listens on HTTP, and it expects something in front of it to end TLS: a load balancer, a reverse proxy or your platform's ingress. Outside the `local` and `Development` environments it sends an HSTS header, and it redirects HTTP to HTTPS once it knows an HTTPS port to send people to, such as `ASPNETCORE_HTTPS_PORT=443`. Tell it about the proxy too:
+The container only listens on HTTP, and it expects something in front of it to end TLS: a load balancer, a reverse proxy or your platform's ingress. Outside the `Development` environment it sends an HSTS header, and it redirects HTTP to HTTPS once it knows an HTTPS port to send people to, such as `ASPNETCORE_HTTPS_PORT=443`. Tell it about the proxy too:
 
 ```bash
 ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
@@ -57,7 +61,7 @@ The SQLite file lives in `/app/data`. Mount a volume there or, better, [point In
 
 ## Turn authentication on
 
-In a solution created with `--include-auth`, set `Authentication__Authority` and `Authentication__Audience` as environment variables to point each environment at its own authorization server. Without `--include-auth` there's nothing to turn on yet. The [security guide](/mcp/guides/secure-the-server/) has the details.
+In a solution created with `--include-auth`, set `Authentication__Authority` and `Authentication__Audience` as environment variables to point each environment at its own authorization server. The authority has to be an `https` URL, or the server won't start. Without `--include-auth` there's nothing to turn on yet, so set `Authentication__AllowAnonymous=true` instead if the server really is meant for everyone. The [security guide](/mcp/guides/secure-the-server/) has the details.
 
 ## Leave the Inspector at home
 
