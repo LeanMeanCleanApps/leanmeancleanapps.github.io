@@ -55,7 +55,7 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 1. Generate a copy of the release you started from:
 
    ```bash
-   dotnet new install CleanLambdaFunction.Template::2027.01.01.412
+   dotnet new install CleanLambdaFunction.Template@2027.01.01.412
    dotnet new cleanlambdafunction --name WorksOnMyMachine.Reviews --authorName "Jane Citizen" --output ../upgrade/old --no-restore
    ```
 
@@ -84,7 +84,7 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 
    Files you never touched just take the new version. Files you changed get merged with the template's changes. Where you both changed the same lines, git leaves conflict markers, exactly like a merge, and `git status` lists the file as both modified. Sort each one out, then `git add` it.
 
-   Git says "Falling back to direct application" for files the template added. That's fine; there was nothing to merge them with. The patch updates `.lmca.json` too, so the next upgrade starts from here.
+   Git says "Falling back to direct application" for files the template added or removed. That's fine; there was nothing to merge them with. The patch updates `.lmca.json` too, so the next upgrade starts from here.
 
 5. Build, test and check the format, as CI would:
 
