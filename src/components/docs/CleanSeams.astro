@@ -1,0 +1,116 @@
+---
+// The abstractions Lean Mean Clean keeps on purpose, one short card each, and the way out if you don't need them.
+const seams = [
+  {
+    title: '3 repository interfaces',
+    body: 'One implementation, yes. They let the same core sit behind five front doors, and let handlers be tested without a database.',
+  },
+  {
+    title: 'Separate database models',
+    body: 'EF Core details never leak into what clients see. Mapperly writes the mapping at build time.',
+  },
+  {
+    title: 'Mediator',
+    body: 'One pipeline for every front door: validation, logging and a trace span per use case, written once.',
+  },
+];
+---
+
+<div class="cl-seams not-content">
+  <ol class="cl-seam-grid">
+    {
+      seams.map((seam, i) => (
+        <li class="cl-seam">
+          <span class="cl-num" aria-hidden="true">{i + 1}</span>
+          <h3>{seam.title}</h3>
+          <p>{seam.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <aside class="cl-fold" aria-label="Only ever one front door?">
+    <strong>Only ever one front door?</strong> Fold Application and Infrastructure into the host and query the DbContext from your
+    handlers. That's a perfectly good shape. We won't take it personally.
+  </aside>
+</div>
+
+<style>
+  .cl-seams {
+    --cl-raised: color-mix(in srgb, var(--lmca-ink), white 4%);
+    --cl-border: color-mix(in srgb, var(--lmca-paper) 11%, transparent);
+    --cl-muted: var(--lmca-slate-400);
+    --cl-accent: var(--lmca-leaf-300);
+    margin-block: 1rem 2.5rem;
+  }
+
+  :global(:root[data-theme='light']) .cl-seams {
+    --cl-raised: color-mix(in srgb, var(--lmca-paper), var(--lmca-ink) 4%);
+    --cl-border: color-mix(in srgb, var(--lmca-ink) 12%, transparent);
+    --cl-muted: var(--lmca-slate-600);
+    --cl-accent: var(--lmca-leaf-700);
+  }
+
+  .cl-seam-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cl-seam {
+    background: var(--cl-raised);
+    border: 1px solid var(--cl-border);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+  }
+
+  .cl-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--lmca-leaf-500);
+    color: var(--lmca-paper);
+    font-family: var(--lmca-font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .cl-seam h3 {
+    margin: 0.75rem 0 0.35rem;
+    font-family: var(--lmca-font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .cl-seam p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--cl-muted);
+  }
+
+  .cl-fold {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--lmca-leaf-500) 45%, transparent);
+    background: color-mix(in srgb, var(--lmca-leaf-500) 12%, transparent);
+    font-size: 0.95rem;
+    color: var(--sl-color-white);
+  }
+
+  .cl-fold strong {
+    color: var(--cl-accent);
+  }
+
+  @media (max-width: 50rem) {
+    .cl-seam-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,237 @@
+---
+// Textbook Clean Architecture beside Lean Mean Clean, as cards rather than a drawing, so it stays crisp and reflows on a phone.
+import { templates } from '../../data/templates';
+
+const short: Record<string, string> = { minimalapi: 'Minimal', mcp: 'MCP', graphql: 'GraphQL', webapi: 'Web API', lambda: 'Lambda' };
+
+const textbook = [
+  { name: 'Web', items: ['Controllers', 'DTOs', 'Mapping profiles'] },
+  { name: 'Application', items: ['IThingService', 'IDateTime', 'IUnitOfWork'] },
+  { name: 'Domain', items: ['Value objects', 'Specifications'] },
+  { name: 'Infrastructure', items: ['IRepository<T>', 'Repository on DbSet'] },
+];
+
+const ours = [
+  { name: 'Presentation', tag: 'one per template', items: ['Sends a command or query'], kept: false },
+  { name: 'Application', tag: 'shared', items: ['Feature folders', 'Handler + validator', 'Plain records', '3 repository interfaces'], kept: true, core: true },
+  { name: 'Infrastructure', tag: 'shared', items: ['One class', 'LINQ on the DbContext'], kept: true },
+];
+---
+
+<div class="cl-compare not-content">
+  <section class="cl-col cl-textbook" aria-labelledby="cl-textbook">
+    <h3 class="cl-label" id="cl-textbook">Textbook</h3>
+    <ol class="cl-stack">
+      {
+        textbook.map((layer) => (
+          <li class="cl-layer">
+            <h4>{layer.name}</h4>
+            <ul class="cl-chips cl-gone" aria-label={`Not in Lean Mean Clean: ${layer.items.join(', ')}`}>
+              {layer.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="cl-total"><b>4–5</b> projects, an interface per class</p>
+  </section>
+
+  <section class="cl-col cl-ours" aria-labelledby="cl-ours">
+    <h3 class="cl-label" id="cl-ours">Lean Mean Clean</h3>
+    <ul class="cl-doors" aria-label="Five front doors, one per template">
+      {templates.map((t) => <li style={`--door: var(--lmca-${t.key})`}><a href={`/${t.key}/`}>{short[t.key]}</a></li>)}
+    </ul>
+    <ol class="cl-stack">
+      {
+        ours.map((layer) => (
+          <li class:list={['cl-layer', { 'cl-core': layer.core }]}>
+            <h4>
+              {layer.name} <span class="cl-tag">{layer.tag}</span>
+            </h4>
+            <ul class:list={['cl-chips', { 'cl-kept': layer.kept }]}>
+              {layer.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="cl-total cl-win"><b>3</b> projects, 3 interfaces</p>
+  </section>
+</div>
+
+<style>
+  .cl-compare {
+    --cl-raised: color-mix(in srgb, var(--lmca-ink), white 4%);
+    --cl-border: color-mix(in srgb, var(--lmca-paper) 11%, transparent);
+    --cl-strong: color-mix(in srgb, var(--lmca-paper) 22%, transparent);
+    --cl-muted: var(--lmca-slate-400);
+    --cl-accent: var(--lmca-leaf-300);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-block: 2rem 2.5rem;
+  }
+
+  :global(:root[data-theme='light']) .cl-compare {
+    --cl-raised: color-mix(in srgb, var(--lmca-paper), var(--lmca-ink) 4%);
+    --cl-border: color-mix(in srgb, var(--lmca-ink) 12%, transparent);
+    --cl-strong: color-mix(in srgb, var(--lmca-ink) 24%, transparent);
+    --cl-muted: var(--lmca-slate-600);
+    --cl-accent: var(--lmca-leaf-700);
+  }
+
+  .cl-compare ol,
+  .cl-compare ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cl-label {
+    margin: 0 0 0.75rem;
+    font-family: var(--lmca-font-body, inherit);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cl-muted);
+  }
+
+  .cl-ours .cl-label {
+    color: var(--cl-accent);
+  }
+
+  .cl-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cl-stack {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .cl-layer {
+    background: var(--cl-raised);
+    border: 1px solid var(--cl-border);
+    border-radius: 1.25rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .cl-textbook .cl-layer {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .cl-core {
+    border-color: var(--lmca-leaf-500);
+    box-shadow: inset 4px 0 0 var(--lmca-leaf-500);
+  }
+
+  .cl-layer h4 {
+    margin: 0;
+    font-family: var(--lmca-font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .cl-tag {
+    margin-left: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lmca-leaf-500) 22%, transparent);
+    color: var(--cl-accent);
+    font-family: var(--lmca-font-body);
+    font-size: 0.72rem;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .cl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem !important;
+  }
+
+  .cl-chips li {
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--cl-strong);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--sl-color-white);
+  }
+
+  .cl-gone li {
+    border-style: dashed;
+    color: var(--cl-muted);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, #ef4444 70%, transparent);
+  }
+
+  .cl-kept li {
+    border-color: var(--lmca-leaf-500);
+    background: color-mix(in srgb, var(--lmca-leaf-500) 16%, transparent);
+  }
+
+  .cl-doors {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.375rem;
+    margin-bottom: 0.625rem !important;
+  }
+
+  .cl-doors a {
+    display: block;
+    padding: 0.55rem 0;
+    border-radius: 0.8rem;
+    background: var(--door);
+    color: var(--lmca-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .cl-doors a:hover,
+  .cl-doors a:focus-visible {
+    filter: brightness(1.1);
+  }
+
+  .cl-total {
+    margin: auto 0 0;
+    padding-top: 0.9rem;
+    font-family: var(--lmca-font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cl-muted);
+  }
+
+  .cl-total b {
+    margin-right: 0.2rem;
+    font-size: 1.6rem;
+  }
+
+  .cl-win {
+    color: var(--sl-color-white);
+  }
+
+  .cl-win b {
+    color: var(--cl-accent);
+  }
+
+  @media (max-width: 40rem) {
+    .cl-compare {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+
+
+    .cl-doors a {
+      font-size: 0.7rem;
+    }
+  }
+</style>
