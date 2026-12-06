@@ -72,9 +72,9 @@ Previews are fun, but the template only promises to work on a stable SDK. Both `
 
 ## `--include-auth` fails with exit code 102
 
-**Symptom:** Running `dotnet new cleanmodelcontextprotocol --include-auth` stops before writing any files and exits with code `102` (`Invalid option(s)` / missing mandatory option `--authority`).
+**Symptom:** Running `dotnet new cleanmodelcontextprotocol --include-auth` stops before writing any files and exits with code `102` (`Invalid option(s)` / missing mandatory option `--authority` or `--audience`).
 
-When `--include-auth` is switched on, `--authority` is required. Stopping at the door beats shipping a solution with a blank OAuth issuer. Pass the authority (and optionally `--audience`) alongside `--include-auth`:
+When `--include-auth` is switched on, `--authority` and `--audience` are both required. Stopping at the door beats shipping a solution with a blank OAuth issuer, or one that turns every token away. Pass both alongside `--include-auth`:
 
 ```bash
 dotnet new cleanmodelcontextprotocol --name WorksOnMyMachine.Movies \
@@ -100,6 +100,12 @@ That's on purpose. Every environment except `Development` and `docker` counts as
 **Symptom:** Startup stops with `InvalidOperationException: Authentication:Authority must be an absolute https URL, such as https://login.example.com`.
 
 The server checks tokens against signing keys it downloads from the authority, and keys fetched over plain HTTP could be swapped on the way, so it refuses to try. Point `Authentication__Authority` at the `https` address of your authorization server. To try the server without one, use a [development token](/mcp/guides/secure-the-server/#try-it-on-your-machine) instead.
+
+## `Authentication:Authority is set without Authentication:Audience`
+
+**Symptom:** Startup stops with `InvalidOperationException: Authentication:Authority is set without Authentication:Audience, so every token would be rejected`.
+
+The server only accepts tokens issued for its own audience, so with an authority and no audience it would turn every token away and leave you guessing. Set `Authentication__Audience` to the audience your authorization server puts in its tokens, usually the server's own URL. A solution made in Visual Studio or Rider can land here, because their new project dialogs can't make the audience field mandatory.
 
 ## Docker is not running
 

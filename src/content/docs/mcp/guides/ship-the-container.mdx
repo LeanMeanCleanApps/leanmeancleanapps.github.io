@@ -61,7 +61,7 @@ The SQLite file lives in `/app/data`. Mount a volume there or, better, [point In
 
 ## Turn authentication on
 
-In a solution created with `--include-auth`, set `Authentication__Authority` and `Authentication__Audience` as environment variables to point each environment at its own authorization server. The authority has to be an `https` URL, or the server won't start. Without `--include-auth` there's nothing to turn on yet, so set `Authentication__AllowAnonymous=true` instead if the server really is meant for everyone. The [security guide](/mcp/guides/secure-the-server/) has the details.
+In a solution created with `--include-auth`, set `Authentication__Authority` and `Authentication__Audience` as environment variables to point each environment at its own authorization server. The authority has to be an `https` URL and come with an audience, or the server won't start. Without `--include-auth` there's nothing to turn on yet, so set `Authentication__AllowAnonymous=true` instead if the server really is meant for everyone. The [security guide](/mcp/guides/secure-the-server/) has the details.
 
 ## Leave the Inspector at home
 

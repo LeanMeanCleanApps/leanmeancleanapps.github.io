@@ -15,6 +15,7 @@ A new solution is safe by default without any setup. Each protection lives in on
 | --- | --- | --- |
 | Won't start deployed and open | In any environment except `Development` and `docker`, the API stops at startup with a message if authentication is off. A new environment name fails closed | `Authentication:AllowAnonymous` |
 | `https` authority | With authentication on, a set `Authentication:Authority` has to be an absolute `https` URL, in every environment | Nothing; fix the URL |
+| An audience with the authority | With authentication on, a set `Authentication:Authority` needs an `Authentication:Audience` too. Without one the API stops at startup with a message, instead of turning every token away | Nothing; set the audience |
 | Development tokens stay in `Development` | With authentication on, the API refuses to start with `dotnet user-jwts` tokens set up in any other environment, because they replace the authority | Nothing; remove `Authentication:Schemes:Bearer` there |
 | Security headers | Every response, errors and health checks included, gets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` | `Security/SecurityHeaders.cs` |
 | Schema behind the token | With authentication on, introspection answers only with a token and the `?sdl` schema download is switched off, so nobody can map the API without signing in | `--include-auth` |
