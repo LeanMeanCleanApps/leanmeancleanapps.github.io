@@ -112,7 +112,7 @@ This guide adds a `GetMovie` function that returns one movie with all of its rev
 
    ```bash
    docker build . --target run --tag worksonmymachine-movies:local
-   docker run --rm -p 7350:8080 -e Database__SeedSampleData=true worksonmymachine-movies:local \
+   docker run --rm -p 127.0.0.1:7350:8080 -e Database__SeedSampleData=true worksonmymachine-movies:local \
      "Presentation::WorksOnMyMachine.Movies.Presentation.LambdaFunction.Handler_GetMovie_Generated::GetMovie"
 
    curl -X POST "http://localhost:7350/2015-03-31/functions/function/invocations" \
