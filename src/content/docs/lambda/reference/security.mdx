@@ -1,0 +1,32 @@
+---
+title: "Security"
+description: "What a deployed function does to stay safe by default, and what it exposes."
+sidebar:
+  order: 5
+---
+
+The function has no authentication code of its own, and doesn't need any. AWS does the guarding, all of it declared in `src/Presentation/serverless.template`, so there's one file to read to know who can call what. The `security-defaults` skill in `.agents/skills` walks your coding agent through it.
+
+## On by default
+
+| Protection | What it does | Change it with |
+| --- | --- | --- |
+| IAM on direct invocations | Only principals allowed `lambda:InvokeFunction` can invoke the functions | IAM policies, or the function's resource-based policy |
+| Throttled HTTP routes | Every route on the stack's HTTP API is limited to 50 requests a second, with bursts of 100, so a busy caller can't run up the bill. A new `Http*` function gets the same limit | `Globals.HttpApi.DefaultRouteSettings` in `serverless.template` |
+| Compose ports on `127.0.0.1` | `docker compose up` only listens on your machine, not your whole network | `docker-compose.yml` |
+| Locked-down image | The container image runs as `Production` unless you pass another environment | `DOTNET_ENVIRONMENT` |
+
+Lambda Annotations rewrites the functions in `serverless.template` on every build, but leaves `Globals` alone, so the limits survive. Over the limit, API Gateway answers `429 Too Many Requests` before the function runs, so a rejected call costs nothing.
+
+## What a deployed copy exposes
+
+| Way in | Who can call it |
+| --- | --- |
+| Direct invocation of any function | Only callers IAM allows |
+| `GET /movies`, `GET /authors`, `GET /reviews` on the HTTP API | Anyone with the `ApiUrl`, within the throttle. They only read |
+
+Every function only reads, so the worst a caller can do is read the same pages as everyone else.
+
+## Left to you
+
+These are reference templates, so some things stop at the door on purpose. To require a token on the HTTP routes, add a JWT authorizer, as [Secure the function](/lambda/guides/secure-the-function/) explains. Which identity provider you use, a WAF in front of the API and where secrets live (the template has none to keep) are yours to decide. Report a security problem in the template itself privately, as the [security policy](https://github.com/LeanMeanCleanApps/.github/blob/main/SECURITY.md) explains.

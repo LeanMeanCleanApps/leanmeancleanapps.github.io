@@ -26,6 +26,7 @@ Every solution made since the January 2027 release has a `.lmca.json` at the roo
   "options": {
     "name": "WorksOnMyMachine.Movies",
     "authorName": "Jane Citizen",
+    "rateLimiting": false,
     "authentication": {
       "Authority": "https://login.example.com",
       "Audience": ""
@@ -40,6 +41,7 @@ Each option is a `dotnet new` option:
 | --- | --- |
 | `name` | `--name` |
 | `authorName` | `--authorName` |
+| `rateLimiting` | `--include-rate-limiting` when it's `true` |
 | `authentication` | `--include-auth`, with `--authority` and `--audience` from inside it. Leave all three off when it's `null` |
 
 <Aside type="note" title="No .lmca.json?">
@@ -131,6 +133,17 @@ Coding agents are good at this. Ask yours to apply the patch, resolve the confli
 ## What changed in each release
 
 Each release's notes on GitHub link here. Each release gets a few lines below on what's worth bringing in and anything that needs care, newest first.
+
+### 2027.01.01
+
+The safe by default release. It brings security headers on every response, Compose ports that only listen on your machine, development tokens for solutions with authentication, and a new `--include-rate-limiting` option. The [security reference](/minimalapi/reference/security/) has the full list. Four changes need care:
+
+- **`local` is now `Development`.** The patch renames `appsettings.local.json` to `appsettings.Development.json` and updates `launchSettings.json`. If you added settings of your own to `appsettings.local.json`, check they came across, and change `DOTNET_ENVIRONMENT=local` anywhere you set it yourself, such as a script or an IDE profile.
+- **A deployed API with authentication off no longer starts.** Every environment except `Development` and `docker` now counts as deployed. Before you roll this out, either [turn authentication on](/minimalapi/guides/secure-the-api/) or set `Authentication__AllowAnonymous=true` in each environment that's open on purpose.
+- **The image builds as `Production`.** If a pipeline runs the image on its own to smoke test it, pass `-e DOTNET_ENVIRONMENT=docker`, as `docker compose` does.
+- **An authority needs an audience.** In a solution with authentication, an empty `Authentication:Audience` used to turn every token away without saying why. Now the API says so at startup, so set the audience your tokens are issued for, and `--audience` is required with `--include-auth` when you generate the new copy.
+
+To add rate limiting to a solution made without it, generate the new copy with `--include-rate-limiting` and the old one without, and the patch carries the limiter in.
 
 ### 2026.12.02.374
 
