@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Out of the box there's no authentication code in the server at all. On your machine it runs wide open, so anyone who can reach `/mcp` can call every tool, including the one that deletes reviews. Deployed anywhere else it refuses to start until you either turn authentication on or tell it open is fine. Here's how to close the door properly.
+Out of the box the server runs wide open, and there's no authentication code in it at all. Anyone who can reach `/mcp` can call every tool, including the one that deletes reviews. That's lovely on a laptop and less lovely in production, so here's how to close the door.
 
 ## Turn it on
 
@@ -51,18 +51,6 @@ Out of the box there's no authentication code in the server at all. On your mach
 
 </Steps>
 
-## Try it on your machine
-
-You don't need your real authority to try the server. Let .NET make you a development token:
-
-```bash
-dotnet user-jwts create --project src/Presentation
-```
-
-It prints a token, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else: user secrets and that file only load in `Development`, and the server refuses to start with development tokens set up in any other environment. If you commit the file, everyone's `dotnet run` switches to development tokens, and each person makes their own with the same command.
-
-In the MCP Inspector, put the token in **Authentication**, under **Bearer Token**, before you connect. Development tokens skip the sign-in metadata below, so clients won't offer to sign you in; paste the token instead. Run `dotnet user-jwts create` again for a fresh token. To go back to your authority, run `dotnet user-jwts clear --project src/Presentation` and delete the `Authentication` block from `appsettings.Development.json`.
-
 ## Add it to a solution you already have
 
 Created the solution without `--include-auth`? The code isn't hiding behind a setting, it isn't there at all, so it goes in by hand. The quickest way to see every line is to let the template show you. Create a second solution with the same name and `--include-auth` next to yours, then compare the two:
@@ -97,7 +85,7 @@ A client that gets a `401` reads it, discovers the authorization server, and run
 
 ## How it works
 
-`AuthenticationSettings` reads the `Authentication` section. The server registers the JWT bearer handler for authentication and the MCP handler for the challenge and the metadata, and puts `RequireAuthorization()` on the `/mcp` endpoint. An empty authority turns authentication off. `Development` and `docker` allow that, which is how the tests run; anywhere else the server refuses to start rather than run open. A set authority has to be an `https` URL. The tools don't know either way, which is why adding authentication doesn't touch a single one.
+`AuthenticationSettings` reads the `Authentication` section. The server registers the JWT bearer handler for authentication and the MCP handler for the challenge and the metadata, and puts `RequireAuthorization()` on the `/mcp` endpoint. An empty authority still lets every request through, which is how the tests run, so make sure every environment you deploy to sets one. The tools don't know either way, which is why adding authentication doesn't touch a single one.
 
 <Aside type="note" title="Tools can still check">
   Need a tool that only some users may call? Tools can take an `HttpContext` or `ClaimsPrincipal` parameter and look at the claims, or you can split the server into groups with different policies. Which claims to check depends entirely on your identity provider, so the template stops at the door and lets you decide who gets past it.
