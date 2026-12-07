@@ -335,7 +335,7 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
          x.GetRequiredService<EntityFrameworkMovieReviewsRepository>());
      ```
 
-   - **`Extensions/MovieReviewsDbContextExtensions.cs`** (`sample-data`): give `Development` and `docker` some cinemas to look at. Add this to `AddData` before `SaveChanges`:
+   - **`Extensions/MovieReviewsDbContextExtensions.cs`** (`sample-data`): give `local` and `docker` some cinemas to look at. Add this to `AddData` before `SaveChanges`:
 
      ```csharp
      var cinemas = new Faker<Cinema>()

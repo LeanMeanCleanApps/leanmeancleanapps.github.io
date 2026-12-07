@@ -128,18 +128,13 @@ Each release's notes on GitHub link here. Each release gets a few lines below on
 
 ### 2027.01.01
 
-The safe by default release. It brings a throttle on the HTTP API and Compose ports that only listen on your machine. The [security reference](/lambda/reference/security/) has the full list. Two changes need care:
-
-- **The HTTP routes are throttled.** `serverless.template` gains `Globals.HttpApi.DefaultRouteSettings` with 50 requests a second and bursts of 100. Raise the numbers there before you deploy if your callers need more.
-- **The image builds as `Production`.** `docker-compose.yml` now sets `DOTNET_ENVIRONMENT=docker` itself, so local runs behave as before.
+{/* DRAFT: the security docs PR adds the security changes above these on release day. Set the heading to the real release number after the 1st. */}
 
 Also in this release:
 
 - **`.lmca.json`.** New solutions record the release and options that made them. The patch adds it to yours, so the next upgrade can skip the detective work.
 - **Packages.** The Microsoft.Extensions testing and logging packages go back to the .NET 10 line, and Serilog and the template tooling stay on it too, so nothing in `Directory.Packages.props` runs a major ahead of the rest. Worth taking as a whole. If you've bumped any of them yourself, expect a conflict and keep whichever version you meant.
 - **Coding agents.** Jacques moves out of `.agents/agents/jacques.md` and into `AGENTS.md`, planning and handoffs move into a new `planning-and-handoff` skill, and the skill examples match the code again. If you've edited `AGENTS.md`, this is where conflicts turn up. Keep your own **Where we track work** line.
-
-{/* DRAFT: set the heading to the real release number after the 1st. */}
 
 ### 2026.12.02.208
 

@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Out of the box there's no authentication code in the API at all. On your machine it runs wide open, which is lovely. Deployed anywhere else it refuses to start until you either turn authentication on or tell it open is fine, which is less lovely but much safer. Here's how to close the door properly.
+Out of the box the API runs wide open, and there's no authentication code in it at all. That's lovely on a laptop and less lovely in production, so here's how to close the door.
 
 ## Turn it on
 
@@ -38,18 +38,6 @@ Out of the box there's no authentication code in the API at all. On your machine
 
 </Steps>
 
-## Try it on your machine
-
-You don't need your real authority to try the API. Let .NET make you a development token:
-
-```bash
-dotnet user-jwts create --project src/Presentation
-```
-
-It prints a token, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else: user secrets and that file only load in `Development`, and the API refuses to start with development tokens set up in any other environment. If you commit the file, everyone's `dotnet run` switches to development tokens, and each person makes their own with the same command.
-
-In Nitro at [https://localhost:7331/graphql](https://localhost:7331/graphql), open the connection settings and add a header: `Authorization` with `Bearer <token>`. The schema loads once the header is there. Run `dotnet user-jwts create` again for a fresh token. To go back to your authority, run `dotnet user-jwts clear --project src/Presentation` and delete the `Authentication` block from `appsettings.Development.json`.
-
 ## Add it to a solution you already have
 
 Created the solution without `--include-auth`? The code isn't hiding behind a setting, it isn't there at all, so it goes in by hand. The quickest way to see every line is to let the template show you. Create a second solution with the same name and `--include-auth` next to yours, then compare the two:
@@ -71,12 +59,12 @@ Copy across what's new: the `Microsoft.AspNetCore.Authentication.JwtBearer` pack
   { "errors": [ { "message": "The current user is not authorized to access this resource.", "extensions": { "code": "AUTH_NOT_AUTHENTICATED" } } ] }
   ```
 
-- The `version` query needs one too. So does the schema: introspection answers only with a token and the `?sdl` download is switched off, so nobody can map the API without signing in, and Nitro shows an empty schema until you add one. Nitro itself, `/health/live` and `/health/ready` stay open, so load balancers and curious humans can still check the lights are on.
+- The `version` query needs one too. The schema, Nitro, `/health/live` and `/health/ready` stay open, so load balancers and curious humans can still check the lights are on.
 - Tokens are validated against the authority's published keys, so there's no secret to store and nothing to rotate on your side.
 
 ## How it works
 
-`AuthenticationSettings` reads the `Authentication` section, and the API registers the JWT bearer handler, the normal authorization services and Hot Chocolate's authorization. Every movie, author and review query, every mutation and the `version` query carry `[Authorize]`. An empty authority turns authentication off. `Development` and `docker` allow that, which is how the tests run; anywhere else the API refuses to start rather than run open. A set authority has to be an `https` URL.
+`AuthenticationSettings` reads the `Authentication` section, and the API registers the JWT bearer handler, the normal authorization services and Hot Chocolate's authorization. Every movie, author and review query, every mutation and the `version` query carry `[Authorize]`. An empty authority still lets every request through, which is how the tests run, so make sure every environment you deploy to sets one.
 
 <Aside type="note" title="All or nothing">
   With `--include-auth`, every protected field declares it, so there's never a moment where a field was forgotten. Without it, there's no half-built gate left open by mistake. There's just no gate.
