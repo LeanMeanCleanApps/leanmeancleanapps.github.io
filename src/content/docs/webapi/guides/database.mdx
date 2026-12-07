@@ -11,7 +11,7 @@ The API keeps its data in a SQLite file called `movie-reviews.db`. With `dotnet 
 
 ## When the database is created
 
-Every time the API starts, it applies any pending Entity Framework Core migrations. If `Database:SeedSampleData` is `true` and the database is empty, it also seeds the sample movies, authors and reviews. It's on in `appsettings.local.json` and `appsettings.docker.json`, and off everywhere else, so a deployed copy never starts life full of fake reviews.
+Every time the API starts, it applies any pending Entity Framework Core migrations. If `Database:SeedSampleData` is `true` and the database is empty, it also seeds the sample movies, authors and reviews. It's on in `appsettings.Development.json` and `appsettings.docker.json`, and off everywhere else, so a deployed copy never starts life full of fake reviews.
 
 The sample data uses a fixed seed, so every machine gets the same 15 authors, the same movies and the same ids. That's why the examples in these docs can name a movie id and expect it to exist on your laptop too.
 
@@ -30,7 +30,7 @@ The next start builds a fresh database and seeds it again.
 Set `ConnectionStrings__MovieReviews`. To keep everything in memory, which is what the tests do:
 
 ```bash
-docker run --rm -p 7340:7340 -e DOTNET_ENVIRONMENT=docker \
+docker run --rm -p 127.0.0.1:7340:7340 -e DOTNET_ENVIRONMENT=docker \
   -e ConnectionStrings__MovieReviews="Data Source=MovieReviews;Mode=Memory;Cache=Shared" \
   worksonmymachine-movies:local
 ```

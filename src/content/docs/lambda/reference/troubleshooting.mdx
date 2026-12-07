@@ -2,7 +2,7 @@
 title: "Troubleshooting"
 description: "Fixes for the common snags when creating, building and invoking a solution locally."
 sidebar:
-  order: 5
+  order: 6
 ---
 
 Most first-run problems aren't in the functions. They're in how they get called: a port that's already taken, the Lambda emulator treated like a web server (it isn't one), or Docker that hasn't woken up.
@@ -35,7 +35,7 @@ See [Run it locally](/lambda/guides/run-locally/) for switching the container ha
 
 ## Port 7350 is already in use
 
-**Symptom:** `docker compose up` fails with `Bind for 0.0.0.0:7350 failed: port is already allocated`.
+**Symptom:** `docker compose up` fails with `Bind for 127.0.0.1:{port} failed: port is already allocated`.
 
 Each Lean Mean Clean template has its own block of ten ports so different templates don't step on each other. Clean Lambda Function uses `7350` to `7359` (`7350` Lambda runtime emulator, `7352` Aspire dashboard, `7353` and `7354` OpenTelemetry Collector). A clash usually means an earlier copy of this template is still running somewhere, quietly hogging the port.
 

@@ -38,6 +38,10 @@ Validation runs once, in one place, before any handler. Handlers only ever see v
 
 Authentication is a choice you make when you create the solution. With `--include-auth`, every endpoint asks for authorization and a valid JWT bearer token. Without it, there's no authentication code at all, rather than code that sits there switched off. There's nothing to leave half configured, and nothing to read past when you don't need it. See [Secure the API](/minimalapi/guides/secure-the-api/).
 
+## Open only on purpose
+
+A deployed API without authentication refuses to start unless `Authentication:AllowAnonymous` says open is fine. The template can't tell whether you meant to ship an open API or forgot a setting, so it makes you say so once, in that environment's own settings, where the next person can see it. Your machine is exempt: `Development` and `docker` start open, because that's where you try things. See [Security](/minimalapi/reference/security/).
+
 ## SQLite next to the app
 
 The template needs a database that works in a container and on a laptop without any setup. SQLite does that, with [real caveats](/minimalapi/guides/database/). It's there to show the shape of Infrastructure, not to be your production database.
