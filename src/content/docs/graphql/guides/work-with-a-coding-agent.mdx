@@ -13,11 +13,11 @@ Your solution ships with instructions for coding agents, the same ones we use to
 
 | File | What it does |
 | --- | --- |
-| `AGENTS.md` | Jacques, the sous-chef your agent works as, and his map: how he works, what each project is for, the commands CI runs, the rules that fail a change, and a table of skills |
-| `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads the same map |
-| `.agents/skills/` | 34 skills, one folder each, covering every kind of change in the solution: use cases, validation, migrations, logging, telemetry, tests, coverage, Docker, CI and the GraphQL types, DataLoaders and the schema snapshot |
+| `AGENTS.md` | Jacques, the sous-chef your agent works as, and his map: how he works, what each project is for, the commands CI runs, the rules that fail a change, and where the skills live |
+| `CLAUDE.md` | `@AGENTS.md`, so Claude Code reads the same map, then the full skills index. Claude Code only loads skills from `.claude/skills`, so the index is how it finds ours |
+| `.agents/skills/` | One folder per skill, covering every kind of change in the solution: use cases, validation, migrations, logging, telemetry, tests and coverage, Docker, CI and the GraphQL types, DataLoaders and the schema snapshot |
 
-The skills are written for this solution, not for .NET in general. `add-a-use-case` shows the folder, the file names and the house style for a new command. `database-migrations` has the exact `dotnet ef` command. `coverage` has the same coverage command CI runs. Ask for something and the agent follows the recipe instead of improvising one.
+The skills are written for this solution, not for .NET in general. `add-a-use-case` shows the folder, the file names and the house style for a new command. `database-migrations` has the exact `dotnet ef` command. `testing` has the same coverage command CI runs. Ask for something and the agent follows the recipe instead of improvising one. Each skill points at a file in the solution to copy rather than pasting code, and every description starts "Use when", so most agents pick the right skills from their descriptions alone.
 
 ## Get started
 

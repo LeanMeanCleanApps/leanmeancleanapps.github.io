@@ -444,7 +444,7 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
 
    The build regenerates `src/Presentation/serverless.template` from the attributes, so the four new functions show up there. Commit it with the code.
 
-5. **Test the new slice** (`test-design`, `unit-tests`, `integration-tests` and `presentation-integration-tests`).
+5. **Test the new slice** (`testing` and `presentation-integration-tests`).
 
    Each new test has a sample test that already does the same job for movies or reviews. Copy it and rename it, and you have the shape, the names and the house style without having to think about them.
 
@@ -529,7 +529,7 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
      - **`TelemetryTests.cs`:** Use `GetCinemas` for the function name, the ARN and the call, and expect a `GetCinemasQuery` span. The HTTP test calls `HttpGetCinemas` and expects one use case span, because a list has no rejection before the use case runs.
      - **`Serialization/LambdaFunctionJsonSerializerTests.cs`:** Drop the review test, and write a page of cinemas: `{"items":[{"id":"…","name":"Lorem Ipsum"}],"totalCount":1}`.
 
-7. **Check it the way CI will** (`coverage`).
+7. **Check it the way CI will** (`testing`).
 
    ```bash
    dotnet build
@@ -541,7 +541,17 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
      -p:ExcludeByAttribute="GeneratedCodeAttribute"
    ```
 
-   The last table it prints is the merged total. Ours came out at 99.7%. If yours is under 95%, `coverage` says what to do about it, and it isn't "lower the number".
+   The last table it prints is the merged total. Ours came out at 99.7%. If yours is under 95%, `testing` says what to do about it, and it isn't "lower the number".
+
+8. **Point the skills at your own files** (`writing-a-skill`).
+
+   The skills show the pattern with paths from the sample, such as the movie handlers and the reviews repository, and tell your agent to copy the nearest file of yours once those are gone. That works, but it's a guess each time. Swap the sample paths for your cinema files and the guess goes away. To find them:
+
+   ```bash
+   grep -rnE 'Movie|Author|Review' .agents/skills
+   ```
+
+   Leave the rules alone and change only the paths. Make the change in its own commit so your next template upgrade can tell your edits from ours.
 
 </Steps>
 

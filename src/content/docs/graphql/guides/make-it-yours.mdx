@@ -399,7 +399,7 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
 
    There's nothing to register. The source generator finds `[QueryType]`, `[MutationType]` and `[ObjectType<T>]` classes by themselves. If you created the solution with `--include-auth`, add `using HotChocolate.Authorization;` and put `[Authorize]` on both methods, as the sample queries and mutations have it.
 
-5. **Test the new slice** (`test-design`, `unit-tests`, `integration-tests` and `schema-snapshot`).
+5. **Test the new slice** (`testing` and `schema-snapshot`).
 
    Each new test has a sample test that already does the same job for movies or reviews. Copy it and rename it, and you have the shape, the names and the house style without having to think about them.
 
@@ -492,7 +492,7 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
      - **`Telemetry/TelemetryTests.cs`:** Send `{cinemas(first:5){nodes{id}}}` and expect a `GetCinemasQuery` span.
      - **`Authentication/AuthenticationTests.cs`, only with `--include-auth`:** Send `{cinemas{nodes{id}}}` in place of the movie, author and review queries, and check `Cinemas` and `Version` come back empty.
 
-7. **Check it the way CI will** (`coverage`).
+7. **Check it the way CI will** (`testing`).
 
    ```bash
    dotnet build
@@ -504,7 +504,17 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
      -p:ExcludeByAttribute="GeneratedCodeAttribute"
    ```
 
-   The last table it prints is the merged total. Ours came out at 99.1%. If yours is under 95%, `coverage` says what to do about it, and it isn't "lower the number".
+   The last table it prints is the merged total. Ours came out at 99.1%. If yours is under 95%, `testing` says what to do about it, and it isn't "lower the number".
+
+8. **Point the skills at your own files** (`writing-a-skill`).
+
+   The skills show the pattern with paths from the sample, such as the movie handlers and the reviews repository, and tell your agent to copy the nearest file of yours once those are gone. That works, but it's a guess each time. Swap the sample paths for your cinema files and the guess goes away. To find them:
+
+   ```bash
+   grep -rnE 'Movie|Author|Review' .agents/skills
+   ```
+
+   Leave the rules alone and change only the paths. Make the change in its own commit so your next template upgrade can tell your edits from ours.
 
 </Steps>
 
