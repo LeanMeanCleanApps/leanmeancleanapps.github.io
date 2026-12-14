@@ -693,11 +693,13 @@ The code below assumes you named the solution `WorksOnMyMachine.Movies`. Swap in
 
 8. **Point the skills at your own files** (`writing-a-skill`).
 
-   The skills show the pattern with paths from the sample, such as the movie handlers and the reviews repository, and tell your agent to copy the nearest file of yours once those are gone. That works, but it's a guess each time. Swap the sample paths for your cinema files and the guess goes away. To find them:
+   The skills show the pattern with paths from the sample, such as the movie handlers and the reviews repository, and tell your agent to copy the nearest file of yours once those are gone. That works, but it's a guess each time. Swap the sample paths for your cinema files and the guess goes away. This lists the paths the skills name that no longer exist:
 
    ```bash
-   grep -rnE 'Movie|Author|Review' .agents/skills
+   grep -rhoE '`(src|tests)/[^`<*]+`' .agents/skills | tr -d '`' | sort -u | while read -r path; do [ -e "$path" ] || echo "$path"; done
    ```
+
+   Then `grep -rn` each one in `.agents/skills` to find the lines to change.
 
    Leave the rules alone and change only the paths. Make the change in its own commit so your next template upgrade can tell your edits from ours.
 
