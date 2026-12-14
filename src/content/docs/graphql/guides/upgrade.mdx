@@ -136,12 +136,13 @@ Each release's notes on GitHub link here. Each release gets a few lines below on
 
 ### 2027.01.01
 
-The safe by default release. It brings security headers on every response, Compose ports that only listen on your machine, development tokens for solutions with authentication, and a new `--include-rate-limiting` option. The [security reference](/graphql/reference/security/) has the full list. Four changes need care:
+The safe by default release. It brings security headers on every response, Compose ports that only listen on your machine, development tokens for solutions with authentication, and a new `--include-rate-limiting` option. The [security reference](/graphql/reference/security/) has the full list. Five changes need care:
 
 - **`local` is now `Development`.** The patch renames `appsettings.local.json` to `appsettings.Development.json` and updates `launchSettings.json`. If you added settings of your own to `appsettings.local.json`, check they came across, and change `DOTNET_ENVIRONMENT=local` anywhere you set it yourself, such as a script or an IDE profile.
 - **A deployed API with authentication off no longer starts.** Every environment except `Development` and `docker` now counts as deployed. Before you roll this out, either [turn authentication on](/graphql/guides/secure-the-api/) or set `Authentication__AllowAnonymous=true` in each environment that's open on purpose.
 - **The image builds as `Production`.** If a pipeline runs the image on its own to smoke test it, pass `-e DOTNET_ENVIRONMENT=docker`, as `docker compose` does.
 - **An authority needs an audience.** In a solution with authentication, an empty `Authentication:Audience` used to turn every token away without saying why. Now the API says so at startup, so set the audience your tokens are issued for, and `--audience` is required with `--include-auth` when you generate the new copy.
+- **Changing a review needs the `reviews.write` scope.** In a solution with authentication, reading still needs only a valid token, but creating, changing or deleting a review now needs a token that carries `reviews.write`. Without it the mutation fails with an `AUTH_NOT_AUTHORIZED` error. Before you roll this out, make sure your authorization server issues that scope to the callers that write. For a development token, run `dotnet user-jwts create --project src/Presentation --scope reviews.write`.
 
 To add rate limiting to a solution made without it, generate the new copy with `--include-rate-limiting` and the old one without, and the patch carries the limiter in.
 
@@ -152,6 +153,9 @@ Also in this release:
 - **`.lmca.json`.** New solutions record the release and options that made them. The patch adds it to yours, so the next upgrade can skip the detective work.
 - **Packages.** The Microsoft.Extensions testing and logging packages go back to the .NET 10 line, and Serilog and the template tooling stay on it too, so nothing in `Directory.Packages.props` runs a major ahead of the rest. Worth taking as a whole. If you've bumped any of them yourself, expect a conflict and keep whichever version you meant.
 - **Coding agents.** Jacques moves out of `.agents/agents/jacques.md` and into `AGENTS.md`, planning and handoffs move into a new `planning-and-handoff` skill, and the skill examples match the code again. If you've edited `AGENTS.md`, this is where conflicts turn up. Keep your own **Where we track work** line.
+- **Two more build rules.** An ignored return value (IDE0058) and `DateTime.Now`, `DateTime.UtcNow`, `DateTime.Today`, `DateTimeOffset.Now` or `DateTimeOffset.UtcNow` in `src` now fail the build. The second comes from a new `BannedSymbols.txt` and the `Microsoft.CodeAnalysis.BannedApiAnalyzers` package. Expect build errors in code of your own after the patch: `dotnet format style --diagnostics IDE0058` adds the missing `_ =` for you, and the current time comes from `TimeProvider` instead.
+- **Tighter guardrails.** Block-scoped namespaces and underscores in names now fail the build in `src` (tests keep their underscores, and EF Core migrations count as generated code). The analysers are pinned to `10.0-recommended`, so a newer SDK can't fail a build that passed yesterday. A new test in `Application.Tests.Unit` fails if Application references Infrastructure, Presentation, EF Core or ASP.NET Core.
+- **Fewer, sharper skills.** `test-design`, `unit-tests`, `integration-tests` and `coverage` become one `testing` skill, and `serilog` and `telemetry` become `logging-and-telemetry`. Every description is one "Use when" line, skills point at files in your solution instead of pasting code, and the full skills index moves from `AGENTS.md` to `CLAUDE.md`. If you've added or edited skills, expect conflicts in `.agents/skills`, `AGENTS.md` and `CLAUDE.md`. Keep your own skills, and point any that name an old skill at the new one.
 
 ### 2026.12.02.245
 

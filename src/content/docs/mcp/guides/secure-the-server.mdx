@@ -27,14 +27,14 @@ Out of the box there's no authentication code in the server at all. On your mach
    Authentication__Audience=https://movies.example.com/mcp
    ```
 
-2. List the scopes a client should ask for, if your authorization server uses them.
+2. List the scopes a client should ask for. The template lists `reviews.write`, the scope that lets a caller change reviews. Add any of your own.
 
    ```json
    {
      "Authentication": {
        "Authority": "https://login.example.com",
        "Audience": "https://movies.example.com/mcp",
-       "Scopes": ["movies.read", "movies.write"]
+       "Scopes": ["reviews.write"]
      }
    }
    ```
@@ -84,7 +84,7 @@ With authentication on, the server publishes [protected resource metadata](https
 {
   "resource": "https://movies.example.com/mcp",
   "authorization_servers": ["https://login.example.com"],
-  "scopes_supported": ["movies.read", "movies.write"],
+  "scopes_supported": ["reviews.write"],
   "resource_name": "Clean Model Context Protocol"
 }
 ```
@@ -94,6 +94,18 @@ A client that gets a `401` reads it, discovers the authorization server, and run
 ## What stays open
 
 `/health/live` and `/health/ready` answer without a token, so load balancers and curious humans can still check the lights are on. Everything under `/mcp` needs one: tools, resources, prompts and completions alike.
+
+## Who can change reviews
+
+A valid token is enough to read. Creating, changing or deleting a review also needs the `reviews.write` scope, checked by the `AuthorizationPolicies.WriteReviews` policy in `src/Presentation/Authentication/`. The server finds the scope however your authorization server sends it: one `scope` claim with the scopes separated by spaces, one `scope` claim per scope, or the `scp` claim Microsoft Entra ID uses. A token without it doesn't see the `reviews_write` and `reviews_delete` tools, and calling them anyway is refused. `Authentication:Scopes` lists `reviews.write` in the protected resource metadata, so clients ask for it when they sign in.
+
+Make a development token that can write with:
+
+```bash
+dotnet user-jwts create --project src/Presentation --scope reviews.write
+```
+
+With authentication off, the policy lets every request through, like everything else. Who owns a review isn't checked: any caller with the scope can change any review. If that matters for your data, that check is yours to add.
 
 ## How it works
 

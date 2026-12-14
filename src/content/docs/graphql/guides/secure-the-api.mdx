@@ -74,6 +74,18 @@ Copy across what's new: the `Microsoft.AspNetCore.Authentication.JwtBearer` pack
 - The `version` query needs one too. So does the schema: introspection answers only with a token and the `?sdl` download is switched off, so nobody can map the API without signing in, and Nitro shows an empty schema until you add one. Nitro itself, `/health/live` and `/health/ready` stay open, so load balancers and curious humans can still check the lights are on.
 - Tokens are validated against the authority's published keys, so there's no secret to store and nothing to rotate on your side.
 
+## Who can change reviews
+
+A valid token is enough to read. Creating, changing or deleting a review also needs the `reviews.write` scope, checked by the `AuthorizationPolicies.WriteReviews` policy in `src/Presentation/Authentication/`. The API finds the scope however your authorization server sends it: one `scope` claim with the scopes separated by spaces, one `scope` claim per scope, or the `scp` claim Microsoft Entra ID uses. A token without it gets an `AUTH_NOT_AUTHORIZED` error on the three mutations that write.
+
+Make a development token that can write with:
+
+```bash
+dotnet user-jwts create --project src/Presentation --scope reviews.write
+```
+
+With authentication off, the policy lets every request through, like everything else. Who owns a review isn't checked: any caller with the scope can change any review. If that matters for your data, that check is yours to add.
+
 ## How it works
 
 `AuthenticationSettings` reads the `Authentication` section, and the API registers the JWT bearer handler, the normal authorization services and Hot Chocolate's authorization. Every movie, author and review query, every mutation and the `version` query carry `[Authorize]`. An empty authority turns authentication off. `Development` and `docker` allow that, which is how the tests run; anywhere else the API refuses to start rather than run open. A set authority has to be an `https` URL.
