@@ -128,7 +128,12 @@ Each release's notes on GitHub link here. Each release gets a few lines below on
 
 ### 2027.01.01
 
-{/* DRAFT: the security docs PR adds the security changes above these on release day. Set the heading to the real release number after the 1st. */}
+The safe by default release. It brings a throttle on the HTTP API and Compose ports that only listen on your machine. The [security reference](/lambda/reference/security/) has the full list. Two changes need care:
+
+- **The HTTP routes are throttled.** `serverless.template` gains `Globals.HttpApi.DefaultRouteSettings` with 50 requests a second and bursts of 100. Raise the numbers there before you deploy if your callers need more.
+- **The image builds as `Production`.** `docker-compose.yml` now sets `DOTNET_ENVIRONMENT=docker` itself, so local runs behave as before.
+
+{/* RELEASE DAY: set the heading above to the real release number. */}
 
 Also in this release:
 
