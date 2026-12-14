@@ -11,14 +11,17 @@ Every setting in `appsettings.json` can be overridden with an environment variab
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `DOTNET_ENVIRONMENT` | none | Layers `appsettings.<environment>.json` over `appsettings.json`. The template ships `local` and `docker` |
+| `DOTNET_ENVIRONMENT` | none | Layers `appsettings.<environment>.json` over `appsettings.json`. The template ships `Development` and `docker`. Any other name counts as deployed |
 | `ASPNETCORE_HTTP_PORTS` | `7310` in the container | The port to listen on |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | none | Set to `true` behind a proxy that ends TLS, so HTTPS redirection sees the original scheme |
 | `ConnectionStrings__MovieReviews` | `Data Source=movie-reviews.db` | The SQLite connection string. `appsettings.docker.json` points it at `/app/data/movie-reviews.db` |
-| `Database__SeedSampleData` | `false` | When `true`, seeds sample data into an empty database. On in `local` and `docker` |
-| `Authentication__Authority` | empty | The OAuth authorization server that issues access tokens. Only in solutions created with `--include-auth`, where an empty value lets every request through |
-| `Authentication__Audience` | empty | The audience access tokens must be issued for, usually the API's own URL. Only with `--include-auth` |
-| `Serilog__MinimumLevel__Default` | `Information` | The minimum log level. `appsettings.local.json` lowers it to `Debug`, and `appsettings.json` also overrides `Microsoft`, `Microsoft.AspNetCore` and `System` |
+| `Database__SeedSampleData` | `false` | When `true`, seeds sample data into an empty database. On in `Development` and `docker` |
+| `Authentication__Authority` | empty | The OAuth authorization server that issues access tokens. Only in solutions created with `--include-auth`. Empty turns authentication off, which only `Development` and `docker` allow unless `Authentication__AllowAnonymous` is `true`. Set, it must be an `https` URL |
+| `Authentication__Audience` | empty | The audience access tokens must be issued for, usually the API's own URL. Only with `--include-auth`. Needed whenever the authority is set, or the API won't start |
+| `Authentication__AllowAnonymous` | `false` | Lets an environment other than `Development` and `docker` start without authentication. Without it, a deployed copy with authentication off refuses to start. See [security](/minimalapi/reference/security/) |
+| `RateLimiting__PermitLimit` | `0` | Requests each client IP address may make in each window. `0` leaves the limiter off. Only in solutions created with `--include-rate-limiting` |
+| `RateLimiting__Window` | `00:01:00` | The length of each window. Only with `--include-rate-limiting` |
+| `Serilog__MinimumLevel__Default` | `Information` | The minimum log level. `appsettings.Development.json` lowers it to `Debug`, and `appsettings.json` also overrides `Microsoft`, `Microsoft.AspNetCore` and `System` |
 
 ## Docker build arguments
 
@@ -26,7 +29,7 @@ Every setting in `appsettings.json` can be overridden with an environment variab
 | --- | --- | --- |
 | `VERSION_PREFIX` | `1.0.0.0` | The version stamped into the assemblies |
 | `VERSION_SUFFIX` | none | A prerelease label added to the version |
-| `ENVIRONMENT` | `docker` | Sets `DOTNET_ENVIRONMENT` during the build and tests |
+| `ENVIRONMENT` | `Production` | Sets `DOTNET_ENVIRONMENT` during the build and tests. The running image sets none, so .NET treats it as `Production` until you pass one |
 | `BASE_IMAGE_REPO`, `BASE_IMAGE_BUILD`, `BASE_IMAGE_BUILD_TAG` | `mcr.microsoft.com`, `dotnet/sdk`, `10.0-alpine` | The SDK image used to build and test |
 | `BASE_IMAGE_RUNTIME`, `BASE_IMAGE_RUNTIME_TAG` | `dotnet/aspnet`, `10.0-alpine` | The runtime image the API runs on |
 
@@ -38,7 +41,7 @@ Every setting in `appsettings.json` can be overridden with an environment variab
 | `otel-collector` | The [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), configured by `otel-collector.yaml` | 7313 (gRPC), 7314 (HTTP) |
 | `aspire-dashboard` | The [Aspire dashboard](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/standalone), where the collector sends everything | 7312 |
 
-The ports are the ones on your machine. Each template has its own block of ten, so this one uses 7310 to 7319 and runs beside a solution made from any other template: Minimal API 7310, MCP 7320, GraphQL 7330, Web API 7340 and Lambda Function 7350. The app uses the same port inside its container; the dashboard and collector keep their usual ones.
+The ports are the ones on your machine, bound to `127.0.0.1` so nothing else on your network can reach them. Each template has its own block of ten, so this one uses 7310 to 7319 and runs beside a solution made from any other template: Minimal API 7310, MCP 7320, GraphQL 7330, Web API 7340 and Lambda Function 7350. The app uses the same port inside its container; the dashboard and collector keep their usual ones.
 
 The `api` service runs with `DOTNET_ENVIRONMENT=docker`, mounts the `movie-reviews-data` volume at `/app/data`, and sends its logs, traces and metrics over OTLP to `otel-collector`, which forwards them to `aspire-dashboard`.
 
@@ -57,4 +60,4 @@ Every span, metric and log also carries `service.version`, the version stamped i
 
 ## Ports when running with dotnet run
 
-`src/Presentation/Properties/launchSettings.json` sets `DOTNET_ENVIRONMENT=local` and listens on `http://localhost:7310` and `https://localhost:7311`.
+`src/Presentation/Properties/launchSettings.json` sets `DOTNET_ENVIRONMENT=Development` and listens on `http://localhost:7310` and `https://localhost:7311`.

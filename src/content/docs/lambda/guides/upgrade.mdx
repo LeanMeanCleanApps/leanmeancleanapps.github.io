@@ -126,6 +126,24 @@ Coding agents are good at this. Ask yours to apply the patch, resolve the confli
 
 Each release's notes on GitHub link here. Each release gets a few lines below on what's worth bringing in and anything that needs care, newest first.
 
+### 2027.01.01
+
+The safe by default release. It brings a throttle on the HTTP API and Compose ports that only listen on your machine. The [security reference](/lambda/reference/security/) has the full list. Two changes need care:
+
+- **The HTTP routes are throttled.** `serverless.template` gains `Globals.HttpApi.DefaultRouteSettings` with 50 requests a second and bursts of 100. Raise the numbers there before you deploy if your callers need more.
+- **The image builds as `Production`.** `docker-compose.yml` now sets `DOTNET_ENVIRONMENT=docker` itself, so local runs behave as before.
+
+{/* RELEASE DAY: set the heading above to the real release number. */}
+
+Also in this release:
+
+- **`.lmca.json`.** New solutions record the release and options that made them. The patch adds it to yours, so the next upgrade can skip the detective work.
+- **Packages.** The Microsoft.Extensions testing and logging packages go back to the .NET 10 line, and Serilog and the template tooling stay on it too, so nothing in `Directory.Packages.props` runs a major ahead of the rest. Worth taking as a whole. If you've bumped any of them yourself, expect a conflict and keep whichever version you meant.
+- **Coding agents.** Jacques moves out of `.agents/agents/jacques.md` and into `AGENTS.md`, planning and handoffs move into a new `planning-and-handoff` skill, and the skill examples match the code again. If you've edited `AGENTS.md`, this is where conflicts turn up. Keep your own **Where we track work** line.
+- **Two more build rules.** An ignored return value (IDE0058) and `DateTime.Now`, `DateTime.UtcNow`, `DateTime.Today`, `DateTimeOffset.Now` or `DateTimeOffset.UtcNow` in `src` now fail the build. The second comes from a new `BannedSymbols.txt` and the `Microsoft.CodeAnalysis.BannedApiAnalyzers` package. Expect build errors in code of your own after the patch: `dotnet format style --diagnostics IDE0058` adds the missing `_ =` for you, and the current time comes from `TimeProvider` instead.
+- **Tighter guardrails.** Block-scoped namespaces and underscores in names now fail the build in `src` (tests keep their underscores, and EF Core migrations count as generated code). The analysers are pinned to `10.0-recommended`, so a newer SDK can't fail a build that passed yesterday. A new test in `Application.Tests.Unit` fails if Application references Infrastructure, Presentation, EF Core or ASP.NET Core.
+- **Fewer, sharper skills.** `test-design`, `unit-tests`, `integration-tests` and `coverage` become one `testing` skill, and `serilog` and `telemetry` become `logging-and-telemetry`. Every description is one "Use when" line, skills point at files in your solution instead of pasting code, and the full skills index moves from `AGENTS.md` to `CLAUDE.md`. If you've added or edited skills, expect conflicts in `.agents/skills`, `AGENTS.md` and `CLAUDE.md`. Keep your own skills, and point any that name an old skill at the new one.
+
 ### 2026.12.02.208
 
 The release we launched with. Solutions made from it don't have a `.lmca.json`; see [Find your release and options](#find-your-release-and-options).
