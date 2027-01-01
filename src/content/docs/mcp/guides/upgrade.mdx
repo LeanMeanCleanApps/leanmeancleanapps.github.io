@@ -22,7 +22,7 @@ Every solution made since the January 2027 release has a `.lmca.json` at the roo
 ```json title=".lmca.json"
 {
   "template": "lmca-mcp",
-  "version": "2027.01.01.412",
+  "version": "2027.01.01.335",
   "options": {
     "name": "WorksOnMyMachine.Movies",
     "authorName": "Jane Citizen",
@@ -63,7 +63,7 @@ The commands run from your solution's folder and put their work in an `upgrade` 
 1. Generate a copy of the release you started from:
 
    ```bash
-   dotnet new install CleanModelContextProtocol.Template@2027.01.01.412
+   dotnet new install CleanModelContextProtocol.Template@2027.01.01.335
    dotnet new cleanmodelcontextprotocol --name WorksOnMyMachine.Movies --authorName "Jane Citizen" --include-auth --authority https://login.example.com --output ../upgrade/old --no-restore
    ```
 
@@ -134,7 +134,7 @@ Coding agents are good at this. Ask yours to apply the patch, resolve the confli
 
 Each release's notes on GitHub link here. Each release gets a few lines below on what's worth bringing in and anything that needs care, newest first.
 
-### 2027.01.01
+### 2027.01.01.335
 
 The safe by default release. It brings security headers on every response, Compose ports that only listen on your machine, development tokens for solutions with authentication, and a new `--include-rate-limiting` option. The [security reference](/mcp/reference/security/) has the full list. Five changes need care:
 
@@ -145,8 +145,6 @@ The safe by default release. It brings security headers on every response, Compo
 - **Changing a review needs the `reviews.write` scope.** In a solution with authentication, reading still needs only a valid token, but creating, changing or deleting a review now needs a token that carries `reviews.write`. Without it the `reviews_write` and `reviews_delete` tools drop out of the tool list and are refused if called. The server now lists `reviews.write` in `Authentication:Scopes`, so clients ask for it when they sign in. Before you roll this out, make sure your authorization server issues that scope to the callers that write. For a development token, run `dotnet user-jwts create --project src/Presentation --scope reviews.write`.
 
 To add rate limiting to a solution made without it, generate the new copy with `--include-rate-limiting` and the old one without, and the patch carries the limiter in.
-
-{/* RELEASE DAY: set the heading above to the real release number. */}
 
 Also in this release:
 
